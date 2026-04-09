@@ -62,7 +62,7 @@ exports.registerUser = async (req, res) => {
     verificationToken: token,
   });
 
-  const link = `http://localhost:5000/api/auth/verify-email?token=${token}`;
+  const link = `https://login-766w.onrender.com/api/auth/verify-email?token=${token}`;
   console.log("VERIFY LINK:", link);
 
   const transporter = nodemailer.createTransport({
