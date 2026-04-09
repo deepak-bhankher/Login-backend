@@ -3,6 +3,10 @@ const nodemailer = require("nodemailer");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+
+
+
+
 exports.registerUser = async (req, res) => {
   const { email, password } = req.body;
 
@@ -12,7 +16,7 @@ exports.registerUser = async (req, res) => {
 
   let user = await User.findOne({ email });
 
-  // 🔁 EXISTING USER
+
   if (user) {
     if (user.isVerified) {
       return res.status(400).json({ message: "User already exists" });
@@ -26,7 +30,7 @@ exports.registerUser = async (req, res) => {
 
     const token = user.verificationToken;
 
-    const link = `http://localhost:5000/api/auth/verify-email?token=${token}`;
+    const link = `https://login-766w.onrender.com/api/auth/verify-email?token=${token}`;
     console.log("VERIFY LINK:", link);
 
     const transporter = nodemailer.createTransport({
@@ -113,11 +117,43 @@ exports.verifyEmail = async (req, res) => {
     { expiresIn: "1d" }
   );
 
-  // res.redirect(`http://localhost:3000/login?token=${authToken}`);
-  res.status(200).send(`
-  <script>
-    window.location.href = "http://localhost:3000/login?token=${authToken}";
-  </script>
+  res.send(`
+  <html>
+    <head>
+      <title>Email Verified</title>
+      <style>
+        body {
+          font-family: Arial;
+          text-align: center;
+          margin-top: 100px;
+          background: #0f172a;
+          color: white;
+        }
+        .box {
+          background: #1e293b;
+          padding: 30px;
+          border-radius: 10px;
+          display: inline-block;
+        }
+        a {
+          display: inline-block;
+          margin-top: 20px;
+          padding: 10px 20px;
+          background: #3b82f6;
+          color: white;
+          text-decoration: none;
+          border-radius: 5px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="box">
+        <h1>✅ Email Verified Successfully</h1>
+        <p>You can now login</p>
+        <a href="http://localhost:3000/login">Go to Login</a>
+      </div>
+    </body>
+  </html>
 `);
 };
 // 🔥 LOGIN
