@@ -4,76 +4,76 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
-exports.registerUser = async (req, res) => {
-  const { email, password } = req.body;
+// exports.registerUser = async (req, res) => {
+//   const { email, password } = req.body;
 
-  if (!email || !password) {
-    return res.status(400).json({ message: "Email and password required" });
-  }
+//   if (!email || !password) {
+//     return res.status(400).json({ message: "Email and password required" });
+//   }
 
-  let user = await User.findOne({ email });
+//   let user = await User.findOne({ email });
 
-  if (user) {
-    if (user.isVerified) {
-      return res.status(400).json({ message: "User already exists" });
-    }
+//   if (user) {
+//     if (user.isVerified) {
+//       return res.status(400).json({ message: "User already exists" });
+//     }
 
-    if (!user.verificationToken) {
-      user.verificationToken = crypto.randomBytes(32).toString("hex");
-      await user.save();
-    }
+//     if (!user.verificationToken) {
+//       user.verificationToken = crypto.randomBytes(32).toString("hex");
+//       await user.save();
+//     }
 
-    const token = user.verificationToken;
+//     const token = user.verificationToken;
 
-   const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
-    console.log("VERIFY LINK:", link);
+//    const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
+//     console.log("VERIFY LINK:", link);
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+//     const transporter = nodemailer.createTransport({
+//       service: "gmail",
+//       auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS,
+//       },
+//     });
 
-    // await transporter.sendMail({
-    //   from: process.env.EMAIL_USER,
-    //   to: email,
-    //   subject: "Verify Email",
-    //   html: `
-    //     <h2>Click to verify</h2>
-    //     <p>${link}</p>
-    //     <a href="${link}">Verify Email</a>
-    //   `,
-    // });
+//     // await transporter.sendMail({
+//     //   from: process.env.EMAIL_USER,
+//     //   to: email,
+//     //   subject: "Verify Email",
+//     //   html: `
+//     //     <h2>Click to verify</h2>
+//     //     <p>${link}</p>
+//     //     <a href="${link}">Verify Email</a>
+//     //   `,
+//     // });
 
-    // return res.json({ message: "Verification link sent email" });
+//     // return res.json({ message: "Verification link sent email" });
 
-    try {
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
-    to: email,
-    subject: "Verify Email",
-    html: `
-      <h2>Click to verify</h2>
-      <a href="${link}">Verify Email</a>
-    `,
-  });
+//     try {
+//   await transporter.sendMail({
+//     from: process.env.EMAIL_USER,
+//     to: email,
+//     subject: "Verify Email",
+//     html: `
+//       <h2>Click to verify</h2>
+//       <a href="${link}">Verify Email</a>
+//     `,
+//   });
 
-  res.json({ message: "Verification link sent email" });
+//   res.json({ message: "Verification link sent email" });
 
-} catch (err) {
-  console.log("EMAIL ERROR:", err);
+// } catch (err) {
+//   console.log("EMAIL ERROR:", err);
 
-  // 🔥 fallback: email fail ho to bhi response de
-  res.json({
-    message: "Email failed but link generated",
-    link: link
-  });
-}
+//   // 🔥 fallback: email fail ho to bhi response de
+//   res.json({
+//     message: "Email failed but link generated",
+//     link: link
+//   });
+// }
 
 
-  }
+//   }
 
 //   const hashpassword = await bcrypt.hash(password, 10);
 //   const token = crypto.randomBytes(32).toString("hex");
@@ -96,38 +96,76 @@ exports.registerUser = async (req, res) => {
 //     },
 //   });
 
+// const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
 
-const hashpassword = await bcrypt.hash(password, 10);
-const token = crypto.randomBytes(32).toString("hex");
-
-user = await User.create({
-  email,
-  password: hashpassword,
-  isVerified: false,
-  verificationToken: token,
-});
-
-const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
-
-return res.json({
-  message: "User registered",
-  link: link
-});
+// return res.json({
+//   message: "User registered",
+//   link: link
+// });
 
 
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
-    to: email,
-    subject: "Verify Email",
-    html: `
-      <h2>Welcome Deep</h2>
-      <p>${link}</p>
-      <a href="${link}">Verify Email</a>
-    `,
+//   await transporter.sendMail({
+//     from: process.env.EMAIL_USER,
+//     to: email,
+//     subject: "Verify Email",
+//     html: `
+//       <h2>Welcome Deep</h2>
+//       <p>${link}</p>
+//       <a href="${link}">Verify Email</a>
+//     `,
+//   });
+
+//   res.json({ message: "Verification link sent email " });
+// };
+
+
+exports.registerUser = async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password required" });
+  }
+
+  let user = await User.findOne({ email });
+
+  if (user) {
+    if (user.isVerified) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
+    if (!user.verificationToken) {
+      user.verificationToken = crypto.randomBytes(32).toString("hex");
+      await user.save();
+    }
+
+    const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${user.verificationToken}`;
+
+    return res.json({
+      message: "User exists, verify using link",
+      link: link,
+    });
+  }
+
+  const hashpassword = await bcrypt.hash(password, 10);
+  const token = crypto.randomBytes(32).toString("hex");
+
+  user = await User.create({
+    email,
+    password: hashpassword,
+    isVerified: false,
+    verificationToken: token,
   });
 
-  res.json({ message: "Verification link sent email " });
+  const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
+
+  return res.json({
+    message: "User registered",
+    link: link,
+  });
 };
+
+
+
 
 exports.verifyEmail = async (req, res) => {
   console.log("VERIFY API HIT ");
