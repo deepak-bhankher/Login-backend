@@ -7,7 +7,6 @@ const itemRoutes = require("./routes/itemRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const connectDB = require("./config/db");
 
-
 const app = express();
 
 app.use(cors());

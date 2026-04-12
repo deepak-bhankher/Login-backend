@@ -4,9 +4,6 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
-
-
-
 exports.registerUser = async (req, res) => {
   const { email, password } = req.body;
 
@@ -16,13 +13,11 @@ exports.registerUser = async (req, res) => {
 
   let user = await User.findOne({ email });
 
-
   if (user) {
     if (user.isVerified) {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // ✅ SAME TOKEN USE (IMPORTANT FIX)
     if (!user.verificationToken) {
       user.verificationToken = crypto.randomBytes(32).toString("hex");
       await user.save();
@@ -30,7 +25,7 @@ exports.registerUser = async (req, res) => {
 
     const token = user.verificationToken;
 
-    const link = `https://login-766w.onrender.com/api/auth/verify-email?token=${token}`;
+   const link = `http://localhost:5000/api/auth/verify-email?token=${token}`;
     console.log("VERIFY LINK:", link);
 
     const transporter = nodemailer.createTransport({
@@ -52,10 +47,9 @@ exports.registerUser = async (req, res) => {
       `,
     });
 
-    return res.json({ message: "Verification link resent 📩" });
+    return res.json({ message: "Verification link sent email" });
   }
 
-  // 🆕 NEW USER
   const hashpassword = await bcrypt.hash(password, 10);
   const token = crypto.randomBytes(32).toString("hex");
 
@@ -66,7 +60,7 @@ exports.registerUser = async (req, res) => {
     verificationToken: token,
   });
 
-  const link = `https://login-766w.onrender.com/api/auth/verify-email?token=${token}`;
+ const link = `http://localhost:5000/api/auth/verify-email?token=${token}`;
   console.log("VERIFY LINK:", link);
 
   const transporter = nodemailer.createTransport({
@@ -82,19 +76,17 @@ exports.registerUser = async (req, res) => {
     to: email,
     subject: "Verify Email",
     html: `
-      <h2>Welcome 🎉</h2>
+      <h2>Welcome Deep</h2>
       <p>${link}</p>
       <a href="${link}">Verify Email</a>
     `,
   });
 
-  res.json({ message: "Verification link sent 📩" });
+  res.json({ message: "Verification link sent email " });
 };
 
-
-
 exports.verifyEmail = async (req, res) => {
-    console.log("VERIFY API HIT 🔥");
+  console.log("VERIFY API HIT ");
   const { token } = req.query;
 
   console.log("TOKEN FROM URL:", token);
@@ -104,7 +96,7 @@ exports.verifyEmail = async (req, res) => {
   console.log("USER FOUND:", user);
 
   if (!user) {
-    return res.send("Invalid or expired link ❌");
+    return (res.status(400).json({ message: "invalid and expired link" }));
   }
 
   user.isVerified = true;
@@ -114,48 +106,14 @@ exports.verifyEmail = async (req, res) => {
   const authToken = jwt.sign(
     { userId: user._id, email: user.email },
     "SECRET_KEY",
-    { expiresIn: "1d" }
+    { expiresIn: "1d" },
   );
 
-  res.send(`
-  <html>
-    <head>
-      <title>Email Verified</title>
-      <style>
-        body {
-          font-family: Arial;
-          text-align: center;
-          margin-top: 100px;
-          background: #0f172a;
-          color: white;
-        }
-        .box {
-          background: #1e293b;
-          padding: 30px;
-          border-radius: 10px;
-          display: inline-block;
-        }
-        a {
-          display: inline-block;
-          margin-top: 20px;
-          padding: 10px 20px;
-          background: #3b82f6;
-          color: white;
-          text-decoration: none;
-          border-radius: 5px;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="box">
-        <h1>✅ Email Verified Successfully</h1>
-        <p>You can now login</p>
-        <a href="http://localhost:3000/login">Go to Login</a>
-      </div>
-    </body>
-  </html>
-`);
+  res.redirect(
+  `http://localhost:5173/verify-email?token=${authToken}`
+);
 };
+
 // 🔥 LOGIN
 exports.loginUser = async (req, res) => {
   const { email, password } = req.body;
