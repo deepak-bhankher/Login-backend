@@ -25,7 +25,7 @@ exports.registerUser = async (req, res) => {
 
     const token = user.verificationToken;
 
-   const link = `http://localhost:5000/api/auth/verify-email?token=${token}`;
+   const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
     console.log("VERIFY LINK:", link);
 
     const transporter = nodemailer.createTransport({
@@ -60,7 +60,7 @@ exports.registerUser = async (req, res) => {
     verificationToken: token,
   });
 
- const link = `http://localhost:5000/api/auth/verify-email?token=${token}`;
+ const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
   console.log("VERIFY LINK:", link);
 
   const transporter = nodemailer.createTransport({
@@ -110,7 +110,7 @@ exports.verifyEmail = async (req, res) => {
   );
 
   res.redirect(
-  `http://localhost:5173/verify-email?token=${authToken}`
+  `https://coruscating-squirrel-bb4b29.netlify.app/verify-email?token=${authToken}`
 );
 };
 
