@@ -75,26 +75,45 @@ exports.registerUser = async (req, res) => {
 
   }
 
-  const hashpassword = await bcrypt.hash(password, 10);
-  const token = crypto.randomBytes(32).toString("hex");
+//   const hashpassword = await bcrypt.hash(password, 10);
+//   const token = crypto.randomBytes(32).toString("hex");
 
-  user = await User.create({
-    email,
-    password: hashpassword,
-    isVerified: false,
-    verificationToken: token,
-  });
+//   user = await User.create({
+//     email,
+//     password: hashpassword,
+//     isVerified: false,
+//     verificationToken: token,
+//   });
 
- const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
-  console.log("VERIFY LINK:", link);
+//  const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
+//   console.log("VERIFY LINK:", link);
 
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+//   const transporter = nodemailer.createTransport({
+//     service: "gmail",
+//     auth: {
+//       user: process.env.EMAIL_USER,
+//       pass: process.env.EMAIL_PASS,
+//     },
+//   });
+
+
+const hashpassword = await bcrypt.hash(password, 10);
+const token = crypto.randomBytes(32).toString("hex");
+
+user = await User.create({
+  email,
+  password: hashpassword,
+  isVerified: false,
+  verificationToken: token,
+});
+
+const link = `https://login-backend-1-a5vl.onrender.com/api/auth/verify-email?token=${token}`;
+
+return res.json({
+  message: "User registered",
+  link: link
+});
+
 
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
