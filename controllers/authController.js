@@ -36,18 +36,43 @@ exports.registerUser = async (req, res) => {
       },
     });
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: "Verify Email",
-      html: `
-        <h2>Click to verify</h2>
-        <p>${link}</p>
-        <a href="${link}">Verify Email</a>
-      `,
-    });
+    // await transporter.sendMail({
+    //   from: process.env.EMAIL_USER,
+    //   to: email,
+    //   subject: "Verify Email",
+    //   html: `
+    //     <h2>Click to verify</h2>
+    //     <p>${link}</p>
+    //     <a href="${link}">Verify Email</a>
+    //   `,
+    // });
 
-    return res.json({ message: "Verification link sent email" });
+    // return res.json({ message: "Verification link sent email" });
+
+    try {
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to: email,
+    subject: "Verify Email",
+    html: `
+      <h2>Click to verify</h2>
+      <a href="${link}">Verify Email</a>
+    `,
+  });
+
+  res.json({ message: "Verification link sent email" });
+
+} catch (err) {
+  console.log("EMAIL ERROR:", err);
+
+  // 🔥 fallback: email fail ho to bhi response de
+  res.json({
+    message: "Email failed but link generated",
+    link: link
+  });
+}
+
+
   }
 
   const hashpassword = await bcrypt.hash(password, 10);
